@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: 22
       - name: Refresh job listings
+        continue-on-error: true
         run: node fetch-feeds.mjs
       - uses: actions/configure-pages@v5
         with:
