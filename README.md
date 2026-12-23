@@ -2,6 +2,10 @@
 
 CareerPilot discovers recent jobs, ranks them against a resume and location, and tracks applications. The GitHub Pages dashboard provides browsing and manual review. An optional local runner can attempt supported employer forms with your consent.
 
+## Getting started
+
+Open the hosted website and select **Getting started**. No terminal is needed for browsing jobs, searching portals or tracking applications. **Job portals** opens searches on Naukri, LinkedIn, Indeed, Google Jobs, Glassdoor, Wellfound, foundit and Instahyre. Copy a listing URL and use **Add a job link** to save it. These sites are searched externally and are not automatically imported.
+
 ## Hosted dashboard
 
 Open https://vishnuvardhanpenta.github.io/demo/ and use **My profile** to enter a target role, specific location, skills and resume text. **Discover jobs** filters by source and listing age. The dashboard shows five recommendations; Discover jobs supports loading more.
