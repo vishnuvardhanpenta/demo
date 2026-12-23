@@ -1,3 +1,4 @@
+import {findAnswer} from './answers.mjs';
 // Only supported public application forms are opened. Unknown required answers
 // and consent questions are handed back to the user.
 export function supported(job){
@@ -10,7 +11,7 @@ export function supported(job){
   }catch{return false}
 }
 const allowedHost=h=>['boards.greenhouse.io','job-boards.greenhouse.io','jobs.lever.co','jobs.eu.lever.co'].includes(h);
-export async function submitJob(browser,job,contact,resume){
+export async function submitJob(browser,job,contact,resume,answers=[]){
   if(!supported(job))return {status:'Needs review',reason:'Application form is not supported.'};
   const context=await browser.newContext();
   const page=await context.newPage();
@@ -33,6 +34,28 @@ export async function submitJob(browser,job,contact,resume){
     const file=form.locator('input[type="file"][name*="resume" i], input[type="file"][id*="resume" i]').first();
     if(!await file.count())return {status:'Needs review',reason:'Resume field could not be identified.'};
     await file.setInputFiles({name:resume.name,mimeType:resume.type,buffer:resume.buffer});
+    // Fill only exact questions explicitly answered by the user.
+    if(answers.length){
+      const fields=form.locator('input[type="text"], input[type="number"], input:not([type]), textarea, select');
+      const count=Math.min(await fields.count(),150);
+      for(let i=0;i<count;i++){
+        const field=fields.nth(i);
+        if(!await field.isVisible()||!await field.isEnabled())continue;
+        const info=await field.evaluate(e=>({
+          label:e.getAttribute('aria-label')||[...(e.labels||[])].map(l=>l.textContent).join(' ')||
+            (e.getAttribute('aria-labelledby')||'').split(/\s+/).map(id=>document.getElementById(id)?.textContent||'').join(' '),
+          value:e.value,tag:e.tagName,readonly:e.readOnly
+        }));
+        if(info.value||info.readonly)continue;
+        const answer=findAnswer(info.label,answers);
+        if(!answer)continue;
+        if(info.tag==='SELECT'){
+          const options=await field.evaluate(e=>[...e.options].map(o=>({label:o.textContent.trim(),value:o.value})));
+          const option=options.find(o=>o.label.toLowerCase()===answer.toLowerCase());
+          if(option)await field.selectOption(option.value,{timeout:3500});
+        }else await field.fill(answer,{timeout:3500});
+      }
+    }
     const missing=await form.evaluate(f=>{
       const controls=[...f.querySelectorAll('input,select,textarea')];
       return controls.filter(e=>{

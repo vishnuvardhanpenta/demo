@@ -2,6 +2,12 @@
 
 CareerPilot discovers recent jobs, ranks them against a resume and location, and tracks applications. The GitHub Pages dashboard provides browsing and manual review. An optional local runner can attempt supported employer forms with your consent.
 
+## Hyderabad and application answers
+
+New searches and recommendations are restricted to listings explicitly mentioning Hyderabad. Worldwide remote jobs without Hyderabad in the location are excluded. Existing tracker history is retained.
+
+In Application agent, use Edit my answers to save exact questions and truthful answers. The local runner fills matching text fields and dropdowns on supported forms. It skips consent, attestations, demographic questions, radio buttons and checkboxes. Unanswered required fields go to manual review. Answers stay in browser storage and are sent to the local runner only when you start it.
+
 ## Getting started
 
 Open the hosted website and select **Getting started**. No terminal is needed for browsing jobs, searching portals or tracking applications. **Job portals** opens searches on Naukri, LinkedIn, Indeed, Google Jobs, Glassdoor, Wellfound, foundit and Instahyre. Copy a listing URL and use **Add a job link** to save it. These sites are searched externally and are not automatically imported.

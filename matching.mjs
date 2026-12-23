@@ -14,6 +14,7 @@ export function scoreJob(j,p){
 }
 export function matchesLocation(j,p){
   const l=String(p.location||'').trim().toLowerCase(), loc=String(j.location||'').toLowerCase();
+  if(l==='hyderabad')return /\bhyderabad\b/.test(loc);
   return !l||l==='worldwide'||l==='anywhere'||loc.includes(l)||/\b(worldwide|anywhere|global)\b/.test(loc);
 }
 export function candidates(jobs,p,limit=100,now=Date.now()){

@@ -51,7 +51,7 @@ export async function collect(boards,fetcher=fetch){
     try{if(!['https:','http:'].includes(new URL(j.url).protocol))return false}catch{return false}
     const key=j.company.toLowerCase()+'|'+j.title.toLowerCase()+'|'+j.location.toLowerCase();
     if(seen.has(key))return false;seen.add(key);return true;
-  }).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,6000);
+  }).sort((a,b)=>Number(/\bhyderabad\b/i.test(b.location))-Number(/\bhyderabad\b/i.test(a.location))||Date.parse(b.date)-Date.parse(a.date)).slice(0,6000);
   return {updatedAt:new Date().toISOString(),health,jobs};
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
@@ -60,4 +60,5 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   if(!data.jobs.length)throw Error('No fresh jobs retrieved');
   await writeFile('jobs.json',JSON.stringify(data));
   console.log('Published',data.jobs.length,'jobs from',data.health.filter(h=>h.ok).length,'of',data.health.length,'feeds');
+  console.log('Hyderabad listings:',data.jobs.filter(j=>/\bhyderabad\b/i.test(j.location)).length);
 }

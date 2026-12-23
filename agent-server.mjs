@@ -3,11 +3,12 @@ import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join,extname} from 'node:path';
 import {candidates} from './matching.mjs';
+import {canAnswer} from './answers.mjs';
 import {supported,submitJob} from './submit.mjs';
 
 const root=fileURLToPath(new URL('.',import.meta.url)), dataDir=join(root,'.careerpilot'), ledgerPath=join(dataDir,'ledger.json');
 const port=Number(process.env.PORT||8000);
-const allowed=new Set(['index.html','style.css','app.js','matching.mjs']);
+const allowed=new Set(['index.html','style.css','app.js','matching.mjs','answers.mjs']);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8'};
 let ledger=[];try{ledger=JSON.parse(await readFile(ledgerPath,'utf8'))}catch{}
 let session=null,running=false,enabled=false,message='Agent is stopped.',lastRun='';
@@ -42,7 +43,7 @@ async function run(){
       const record={...job,status:'Needs review',reason:'Attempt started; verify outcome before retrying.',day:today,updatedAt:new Date().toISOString()};
       delete record.match;
       ledger.push(record);await saveLedger();
-      let result=supported(job)?await submitJob(browser,job,session.contact,session.resume):{status:'Needs review',reason:'Open the employer application in a separate tab.'};
+      let result=supported(job)?await submitJob(browser,job,session.contact,session.resume,session.answers):{status:'Needs review',reason:'Open the employer application in a separate tab.'};
       Object.assign(record,result,{updatedAt:new Date().toISOString()});await saveLedger();
       await new Promise(r=>setTimeout(r,1500));
     }
@@ -69,11 +70,12 @@ createServer(async(req,res)=>{
         if(running)return reply(res,409,{error:'An application run is already in progress.'});
         const d=await body(req), c=d.contact||{},p=d.profile||{}, f=d.resume||{};
         if(d.consent!==true||![50,100].includes(d.target)||!c.firstName?.trim()||!c.lastName?.trim()||!/^\S+@\S+\.\S+$/.test(c.email||'')||
-          !p.role?.trim()||!p.location?.trim()||p.location.toLowerCase()==='worldwide'||(!p.skills?.trim()&&!p.resume?.trim())||
-          !/\.(pdf|docx)$/i.test(f.name||'')||!f.base64)return reply(res,400,{error:'Complete the profile, contact details, resume and consent first. Select a specific location.'});
+          !p.role?.trim()||!p.location?.trim()||p.location.trim().toLowerCase()!=='hyderabad'||(!p.skills?.trim()&&!p.resume?.trim())||
+          !/\.(pdf|docx)$/i.test(f.name||'')||!f.base64)return reply(res,400,{error:'Complete the profile, contact details, resume and consent first. Select Hyderabad.'});
         const buffer=Buffer.from(f.base64,'base64');
         if(!buffer.length||buffer.length>5*1024*1024)return reply(res,400,{error:'Resume must be a PDF or DOCX under 5 MB.'});
-        session={profile:p,contact:c,target:d.target,resume:{name:f.name.replace(/[^a-zA-Z0-9._-]/g,'_'),type:/\.pdf$/i.test(f.name)?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer}};
+        const answers=Array.isArray(d.answers)?d.answers.filter(a=>a&&canAnswer(a.question)&&typeof a.answer==='string').slice(0,50).map(a=>({question:String(a.question).slice(0,500),answer:a.answer.slice(0,2000)})):[];
+        session={profile:p,contact:c,target:d.target,answers,resume:{name:f.name.replace(/[^a-zA-Z0-9._-]/g,'_'),type:/\.pdf$/i.test(f.name)?'application/pdf':'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer}};
         enabled=true;reply(res,200,{ok:true});void run();return;
       }
       return reply(res,404,{error:'Not found'});
