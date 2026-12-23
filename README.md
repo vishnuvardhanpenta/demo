@@ -1,21 +1,36 @@
 # CareerPilot
 
-A browser-based job workspace with live Remotive and Arbeitnow feeds, resume-based keyword matching, location filters, saved jobs, cover-letter preparation and application tracking.
+CareerPilot discovers recent jobs, ranks them against a resume and location, and tracks applications. The GitHub Pages dashboard provides browsing and manual review. An optional local runner can attempt supported employer forms with your consent.
 
-## Run locally
+## Hosted dashboard
 
-Serve this directory using any static web server, for example `python3 -m http.server 8000`, then open http://localhost:8000.
+Open https://vishnuvardhanpenta.github.io/demo/ and use **My profile** to enter a target role, specific location, skills and resume text. **Discover jobs** filters by source and listing age. The dashboard shows five recommendations; Discover jobs supports loading more.
 
-## GitHub Pages
+The scheduled GitHub Actions workflow refreshes public listings every six hours from Remotive, Arbeitnow, Himalayas and the public job boards of employers using Greenhouse, Lever and Ashby. Edit `boards.json` to add employer board names. Only dated jobs from the last 14 days are published. Greenhouse provides an update date, which is labeled as such. Other sources may also update or delay their listings. Source availability and rate limits affect coverage. GitHub Actions publishes the snapshot to Pages, not a continuously live stream.
 
-The workflow deploys the repository on pushes to main. Enable Pages with GitHub Actions as the source under Settings → Pages if automatic enablement is unavailable.
+## Local application runner
 
-## How it works
+The hosted site cannot run a private background process or submit third-party forms. To use the optional runner, download or clone this repository to your computer, then run these commands from its directory with Node.js 22 or newer installed.
 
-Enter your profile and resume in My profile. Matching uses transparent keyword overlap between the role, skills and resume and the listing. Worldwide remote roles are included for any selected location. The feeds provide only their own available listings and may be unavailable or rate-limited.
+```sh
+npm install
+npx playwright install chromium
+npm run agent
+```
 
-Application preparation creates an editable draft and links to the employer’s application page. You must complete the employer form and update the tracker after submitting. This static app cannot automatically submit applications to external systems, authenticate to employers or run in the background. Profile and tracker data are stored in browser localStorage on this device. Avoid using a shared browser for sensitive information. Clearing browser data removes the workspace. PDF extraction loads PDF.js from a CDN; text paste and .txt import work without it.
+Open http://localhost:8000. Set your profile and location, then open **Application agent**. Select a daily limit of 50 or 100, enter your contact details, attach a PDF or DOCX resume, and explicitly authorize the run. Keep the local process running for scheduled runs. Restarting it requires starting and authorizing the agent again.
 
-## Future improvements
+The runner uses the published feed, selects recent matches and attempts supported Greenhouse and Lever forms. It fills known contact fields and the resume. It leaves unknown required questions and consent fields to you. It records an application as Applied only when it detects a confirmation. Uncertain outcomes and unsupported forms go to **Needs review**. Open these in separate tabs and check the employer's confirmation before marking them applied. The runner does not bypass challenges, fabricate answers or guarantee acceptance.
 
-A production agent would need a private backend, user authentication, encrypted storage, scheduled feed ingestion, approved employer integrations, consent controls and an audit trail. These are not included in the static deployment.
+The daily limit counts processed jobs in UTC, including manual and uncertain cases. A target of 50 or 100 is a maximum and does not guarantee that many submissions. The runner checks for new work every six hours while enabled and skips previously processed IDs. Employer forms vary and may require manual completion. Review employer terms before using automation.
+
+Your profile and tracker are stored in the current browser's local storage. The local runner keeps contact details and the resume in memory during the session, and stores its application ledger in `.careerpilot/ledger.json` on your computer. These details are not committed to GitHub. The hosted and local dashboards have separate browser storage. Do not use a shared browser for private information.
+
+## Development
+
+```sh
+npm test
+node fetch-feeds.mjs
+```
+
+The tests cover matching, source adapters, deduplication and supported application URLs. The feed script requires internet access. The Pages workflow deploys on pushes to main and on its schedule.

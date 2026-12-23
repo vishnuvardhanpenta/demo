@@ -1,0 +1,5 @@
+{
+  "greenhouse": ["airbnb","stripe","cloudflare","coinbase","databricks","reddit","figma","robinhood","hubspot","discord","pinterest","instacart","doordash","lyft","gusto","okta","mongodb","elastic","twilio","sentry","webflow","duolingo","airtable","asana"],
+  "lever": ["spotify","palantir","wealthsimple","benchling","lever","retool","plaid","flexport","canva","khanacademy"],
+  "ashby": ["openai","anthropic","notion","ramp","linear","vercel","cursor","perplexity","rippling","deel","brex","runway","supabase","elevenlabs","mercury"]
+}

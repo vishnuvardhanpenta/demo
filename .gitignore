@@ -1,0 +1,4 @@
+node_modules/
+.careerpilot/
+jobs.json
+.env
