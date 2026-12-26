@@ -76,7 +76,7 @@ let portalRole='',portalLocation='';
 function portalsPage(){
   const r=portalRole||state.profile.role||'', l='Hyderabad';
   return top('Job portals')+`<div class="pagehead"><h1 class="page-title">Job portals</h1><p>Search popular sites in a new tab and save selected jobs to your tracker.</p></div>
-  <section class="panel"><form id="portal-search" class="form"><label>Job title or keywords<input name="role" required value="${esc(r)}" placeholder="e.g. Data Analyst"></label><label>City<input name="location" value="Hyderabad" readonly></label><button class="secondary">Update portal searches</button></form><p class="tiny" style="margin-top:10px">Searches open on the portal. Sign in there if needed. Search filters may vary by site.</p></section>
+  <section class="panel"><form id="portal-search" class="form"><label>Job title or keywords<input name="role" required value="${esc(r)}" placeholder="e.g. Data Analyst"></label><label>City<input name="location" value="Hyderabad" readonly></label><button class="secondary">Update portal searches</button></form><p class="tiny" style="margin-top:10px">These links search each portal in a new tab. Copy a Hyderabad listing into Add a job link. Portal sign-in and applications happen on that site.</p></section>
   <div class="portalgrid">${portalDefinitions.map(p=>`<section class="panel"><span class="chip">${esc(p.region)}</span><h2 style="margin:10px 0 4px">${esc(p.name)}</h2><p>${esc(p.description)}</p>${r?`<a class="soft" style="margin-top:12px" href="${esc(p.url(r,l||''))}" target="_blank" rel="noopener">Search ${esc(p.name)} ${icon('external')}</a>`:'<p class="tiny" style="margin-top:10px">Enter a job title above first.</p>'}</section>`).join('')}</div>
   <section class="panel"><h2>Found a job?</h2><p>Copy its listing link and add it to the tracker. You can open the application separately and update its status here.</p><button class="secondary" data-action="import-job" style="margin-top:12px">Add a job link</button></section>`;
 }
@@ -111,7 +111,7 @@ function answerPanel(){
     <p>2. It uses only the answers you explicitly save for exact matching questions.</p>
     <p>3. Unanswered required questions and unsupported forms go to manual review. The agent does not invent answers. Changes apply when you start the next local run.</p>
     <button class="soft" data-action="answers" style="margin-top:12px">Edit my answers · ${(state.answers||[]).length} saved</button>
-    <p class="tiny" style="margin-top:8px">Automatic submission requires the local runner. Check uncertain outcomes before applying again.</p></section>`;
+    <p class="tiny" style="margin-top:8px">Automatic submission requires the local runner. It only attempts supported employer forms. Apply to Naukri, LinkedIn and Indeed manually in their own tabs. Check uncertain outcomes before applying again.</p></section>`;
 }
 
 function agentPage(){
